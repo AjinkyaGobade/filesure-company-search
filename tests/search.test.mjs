@@ -236,4 +236,22 @@ test('formatters format INR, dates, CIN anatomy, and escape HTML safely', () => 
     highlightText('<b>Manthan</b> Logistics', ['Manthan']),
     '&lt;b&gt;<mark>Manthan</mark>&lt;/b&gt; Logistics'
   );
+  assert.equal(
+    highlightText('Aarohan Agro Private Limited', ['a']),
+    '<mark>A</mark>arohan <mark>A</mark>gro Private Limited'
+  );
+});
+
+test('handles single-character and two-character prefix queries', () => {
+  const aRes = searchCompanies(index, { query: 'a' });
+  assert.ok(aRes.totalMatches >= 17, `expected >= 17 matches for "a", got ${aRes.totalMatches}`);
+  assert.match(aRes.items[0].record.name, /^Aarohan/i);
+  assert.ok(aRes.items.some((i) => / Agro /i.test(i.record.name)));
+
+  const maRes = searchCompanies(index, { query: 'ma' });
+  assert.ok(maRes.totalMatches >= 10);
+  assert.match(maRes.items[0].record.name, /^Manthan/i);
+
+  const xRes = searchCompanies(index, { query: 'x' });
+  assert.equal(xRes.totalMatches, 0);
 });

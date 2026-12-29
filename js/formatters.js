@@ -161,14 +161,17 @@ export function highlightText(text, terms) {
     new Set(
       terms
         .map((t) => String(t || '').trim())
-        .filter((t) => t.length >= 2)
+        .filter((t) => t.length >= 1)
     )
   ).sort((a, b) => b.length - a.length);
 
   if (unique.length === 0) return escapeHTML(text);
 
   const pattern = unique
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .map((t) => {
+      const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return t.length === 1 ? `\\b${escaped}` : escaped;
+    })
     .join('|');
   const regex = new RegExp(`(${pattern})`, 'ig');
 

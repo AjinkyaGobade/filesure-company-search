@@ -548,8 +548,34 @@ function scoreNameField(
     };
   }
 
-  // 3. Prefix on core name (e.g. "chandika tex")
-  if (qCore.length >= 3 && targetCore.startsWith(qCore)) {
+  // 2b. Single-character query (e.g. typing "a" or "m" as the first keystroke)
+  if (qCoreTokens.length === 1 && qCoreTokens[0].length === 1 && /^[a-z]$/.test(qCoreTokens[0])) {
+    const ch = qCoreTokens[0];
+    if (targetCore.startsWith(ch)) {
+      return {
+        score: 800 * multiplier,
+        reason: isOldName ? 'Former name match' : 'Starts with query',
+        kind: isOldName ? 'old_name' : 'prefix',
+        matchedField: isOldName ? 'old_name' : 'name',
+        matchedTerms: [ch],
+        correction: null,
+      };
+    }
+    if (targetCoreTokens.some((tok) => tok.startsWith(ch))) {
+      return {
+        score: 720 * multiplier,
+        reason: isOldName ? 'Former name match' : 'Starts with query',
+        kind: isOldName ? 'old_name' : 'prefix',
+        matchedField: isOldName ? 'old_name' : 'name',
+        matchedTerms: [ch],
+        correction: null,
+      };
+    }
+    return null;
+  }
+
+  // 3. Prefix on core name (e.g. "ch", "chandika tex")
+  if (qCore.length >= 2 && targetCore.startsWith(qCore)) {
     const typePenalty = qNorm.includes('private') && !targetNorm.includes('private') ? 25 : 0;
     const isExactFirstWord = targetCoreTokens[0] === qCoreTokens[0];
     return {
