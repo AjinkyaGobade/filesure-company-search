@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Search — FileSure</title>
+  <meta name="description" content="Search Indian companies by current name, former name, or CIN — with typo tolerance, state and status filters, and side-by-side disambiguation.">
+  <meta name="theme-color" content="#0F2744">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F2744'/%3E%3Cpath d='M9 9h14v3.5H13v4h8.5V20H13v5H9V9z' fill='%23ffffff'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.5' fill='%2338BDF8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#search-input">Skip to search</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="brand" id="brand-home" aria-label="FileSure Company Search Home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0F2744"/>
+          <path d="M9 8.5h14v3.4H12.8v4.2h8.2v3.3h-8.2v4.6H9V8.5z" fill="#FFFFFF"/>
+          <circle cx="22.5" cy="22.5" r="2.6" fill="#3B82F6"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">FileSure</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">Company Search</span>
+        </span>
+      </a>
+
+      <div class="header-meta">
+        <span class="dataset-meta" id="dataset-meta" aria-live="polite">Loading registry…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" id="main">
+    <!-- Search Hero -->
+    <section class="search-section" aria-label="Company search">
+      <div class="container search-container">
+        <div class="hero-copy">
+          <h1 class="hero-title">Search Indian companies</h1>
+          <p class="hero-subtitle">
+            Find any company by current name, former name, or CIN &mdash; spelling mistakes and abbreviations handled.
+          </p>
+        </div>
+
+        <form class="search-form" id="search-form" role="search" onsubmit="return false;">
+          <label for="search-input" class="sr-only">Search by company name, former name, or CIN</label>
+          <div class="search-box" id="search-box">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"/>
+              <path d="m20 20-3.8-3.8"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Company name, former name, or CIN (e.g. Manthan, Everline Foods, 100685)"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-describedby="search-hint"
+            >
+            <button type="button" class="clear-btn" id="clear-btn" aria-label="Clear search" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+            <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+          <p class="search-hint" id="search-hint" hidden></p>
+        </form>
+
+        <!-- Helpful quick-try examples (shown when search box is empty) -->
+        <div class="examples-row" id="examples-row" aria-label="Example searches">
+          <span class="examples-label">Try:</span>
+          <button type="button" class="example-chip" data-query="Manhtan Logstics">Manhtan Logstics</button>
+          <button type="button" class="example-chip" data-query="Everline Foods">Everline Foods</button>
+          <button type="button" class="example-chip" data-query="Chandika Pvt Ltd">Chandika Pvt Ltd</button>
+          <button type="button" class="example-chip" data-query="U91543WB1991PTC100411">U91543WB1991PTC100411</button>
+          <button type="button" class="example-chip" data-query="100685">100685</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters & Results -->
+    <section class="results-section" aria-label="Search results">
+      <div class="container">
+        <!-- Toolbar -->
+        <div class="toolbar" id="toolbar">
+          <div class="status-pills" id="status-pills" role="group" aria-label="Filter by company status">
+            <!-- Populated dynamically with live counts -->
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="control-group">
+              <label for="state-filter" class="sr-only">Filter by state</label>
+              <select id="state-filter" class="select-control" aria-label="Filter by state">
+                <option value="">All states</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="sort-select" class="sr-only">Sort results</label>
+              <select id="sort-select" class="select-control" aria-label="Sort results">
+                <option value="relevance">Sort: Best match</option>
+                <option value="name_asc">Name: A to Z</option>
+                <option value="date_desc">Incorporated: Newest</option>
+                <option value="date_asc">Incorporated: Oldest</option>
+                <option value="capital_desc">Capital: Highest</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results summary & active filter pills -->
+        <div class="results-meta-bar" id="results-meta-bar">
+          <p class="results-summary" id="results-summary" aria-live="polite"></p>
+          <div class="active-filters" id="active-filters"></div>
+        </div>
+
+        <!-- Near-twin awareness notice (shown when search returns exact/near-twin groups) -->
+        <div class="twin-notice" id="twin-notice" hidden></div>
+
+        <!-- Loading / Error states -->
+        <div class="state-card" id="loading-state" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="state-title">Loading company registry…</p>
+        </div>
+
+        <div class="state-card state-error" id="error-state" role="alert" hidden>
+          <h2 class="state-title">Couldn't load the company list</h2>
+          <p class="state-desc" id="error-message">Please serve this folder over HTTP or refresh the page.</p>
+          <button type="button" class="btn btn-primary" id="retry-btn">Try again</button>
+        </div>
+
+        <!-- No-results state -->
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.5"/>
+              <path d="m20 20-3.8-3.8"/>
+              <path d="M8.5 11h5"/>
+            </svg>
+          </div>
+          <h2 class="empty-title" id="empty-title">No companies matched</h2>
+          <p class="empty-desc" id="empty-desc"></p>
+          <div class="empty-actions" id="empty-actions"></div>
+          <div class="suggestions-wrap" id="suggestions-wrap" hidden>
+            <p class="suggestions-label">Did you mean:</p>
+            <div class="suggestions-list" id="suggestions-list"></div>
+          </div>
+          <div class="empty-tips">
+            <p class="tips-heading">What to try next</p>
+            <ul>
+              <li>Check the spelling or remove suffixes like <strong>Pvt</strong>, <strong>Ltd</strong>, or <strong>India</strong>.</li>
+              <li>Search by a <strong>former name</strong> if the company rebranded.</li>
+              <li>Paste the full 21-character <strong>CIN</strong> or just the last <strong>6-digit registration number</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Results table / cards -->
+        <div class="results-shell" id="results-shell" hidden>
+          <div class="results-header" aria-hidden="true">
+            <span class="col-check"></span>
+            <span class="col-company">Company</span>
+            <span class="col-cin">CIN (Company Number)</span>
+            <span class="col-status">Status</span>
+            <span class="col-state">State</span>
+            <span class="col-date">Incorporated</span>
+            <span class="col-capital">Paid-up Capital</span>
+          </div>
+          <ul class="results-list" id="results-list" role="list"></ul>
+        </div>
+
+        <!-- Pagination / Load more -->
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <p class="showing-note" id="showing-note"></p>
+          <button type="button" class="btn btn-secondary" id="load-more-btn">Show more companies</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Sample dataset of 600 fictional Indian companies provided for demonstration.</p>
+      <p class="footer-shortcuts">
+        <span class="shortcut-item"><kbd>/</kbd> Search</span>
+        <span class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span class="shortcut-item"><kbd>Enter</kbd> Details</span>
+        <span class="shortcut-item"><kbd>Esc</kbd> Clear</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Floating Compare Tray (appears when 1–3 companies are checked) -->
+  <div class="compare-tray" id="compare-tray" role="region" aria-label="Compare selected companies" hidden>
+    <div class="compare-tray-inner">
+      <div class="compare-tray-info">
+        <strong id="compare-count">0 selected</strong>
+        <span id="compare-hint">Pick 1 more to compare side by side</span>
+      </div>
+      <div class="compare-tray-actions">
+        <button type="button" class="btn-link-light" id="compare-clear-btn">Clear</button>
+        <button type="button" class="btn btn-compare" id="compare-open-btn" disabled>Compare</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Company Detail Drawer -->
+  <div class="drawer-backdrop" id="detail-backdrop" hidden></div>
+  <aside class="drawer" id="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-header">
+      <div class="drawer-header-text">
+        <span class="drawer-eyebrow" id="drawer-type">Company profile</span>
+        <h2 class="drawer-title" id="drawer-title"></h2>
+      </div>
+      <button type="button" class="icon-close-btn" id="drawer-close-btn" aria-label="Close company details">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Side-by-side Compare Modal -->
+  <div class="drawer-backdrop" id="compare-backdrop" hidden></div>
+  <div class="modal" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title" hidden>
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="compare-modal-title">Compare companies</h2>
+        <p class="modal-subtitle">Differences are highlighted so similar entities are easy to tell apart.</p>
+      </div>
+      <button type="button" class="icon-close-btn" id="compare-close-btn" aria-label="Close comparison">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="compare-modal-body"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
